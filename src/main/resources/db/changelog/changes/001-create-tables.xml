@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="001-create-users" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="users"/></not>
+        </preConditions>
+        <createTable tableName="users">
+            <column name="id" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="varchar(100)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_users_username"/>
+            </column>
+            <column name="email" type="varchar(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_users_email"/>
+            </column>
+            <column name="password_hash" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamptz" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamptz" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="users"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="001-create-trainers" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="trainers"/></not>
+        </preConditions>
+        <createTable tableName="trainers">
+            <column name="id" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="category" type="varchar(100)"/>
+            <column name="difficulty" type="varchar(50)"/>
+            <column name="task_count" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamptz" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="trainers"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="001-create-tasks" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="tasks"/></not>
+        </preConditions>
+        <createTable tableName="tasks">
+            <column name="id" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="trainer_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_tasks_trainer_id"
+                             references="trainers(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="task_type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="jsonb" defaultValueComputed="'{}'">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_score" type="int" defaultValueNumeric="10">
+                <constraints nullable="false"/>
+            </column>
+            <column name="position" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamptz" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_tasks_trainer_id" tableName="tasks">
+            <column name="trainer_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="tasks"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="001-create-attempts" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="attempts"/></not>
+        </preConditions>
+        <createTable tableName="attempts">
+            <column name="id" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_attempts_user_id"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="task_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_attempts_task_id"
+                             references="tasks(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="answer" type="jsonb" defaultValueComputed="'{}'">
+                <constraints nullable="false"/>
+            </column>
+            <column name="score" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_score" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_correct" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="feedback" type="text"/>
+            <column name="submitted_at" type="timestamptz" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_attempts_user_id" tableName="attempts">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex indexName="idx_attempts_task_id" tableName="attempts">
+            <column name="task_id"/>
+        </createIndex>
+        <createIndex indexName="idx_attempts_user_task" tableName="attempts">
+            <column name="user_id"/>
+            <column name="task_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="attempts"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="001-create-user-progress" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="user_progress"/></not>
+        </preConditions>
+        <createTable tableName="user_progress">
+            <column name="id" type="uuid" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_progress_user_id"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="trainer_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_progress_trainer_id"
+                             references="trainers(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="total_score" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_possible_score" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tasks_completed" type="int" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_activity" type="timestamptz" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="user_progress"
+                             columnNames="user_id, trainer_id"
+                             constraintName="uq_user_progress_user_trainer"/>
+        <createIndex indexName="idx_progress_user_id" tableName="user_progress">
+            <column name="user_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="user_progress"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

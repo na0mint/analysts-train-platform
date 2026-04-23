@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- Тренажёры -->
+
+    <changeSet id="002-seed-trainer-sql" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM trainers WHERE id='a1000000-0000-0000-0000-000000000001'</sqlCheck>
+        </preConditions>
+        <insert tableName="trainers">
+            <column name="id" value="a1000000-0000-0000-0000-000000000001"/>
+            <column name="title" value="SQL для аналитиков"/>
+            <column name="description" value="Практические задания по SQL: от базовых запросов до сложных агрегаций и оконных функций"/>
+            <column name="category" value="SQL"/>
+            <column name="difficulty" value="BEGINNER"/>
+            <column name="task_count" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="trainers">
+                <where>id='a1000000-0000-0000-0000-000000000001'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-trainer-errors" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM trainers WHERE id='a1000000-0000-0000-0000-000000000002'</sqlCheck>
+        </preConditions>
+        <insert tableName="trainers">
+            <column name="id" value="a1000000-0000-0000-0000-000000000002"/>
+            <column name="title" value="Поиск ошибок в данных"/>
+            <column name="description" value="Научитесь находить типичные ошибки в SQL-запросах, коде и аналитических отчётах"/>
+            <column name="category" value="Аналитика"/>
+            <column name="difficulty" value="INTERMEDIATE"/>
+            <column name="task_count" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="trainers">
+                <where>id='a1000000-0000-0000-0000-000000000002'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-trainer-thinking" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM trainers WHERE id='a1000000-0000-0000-0000-000000000003'</sqlCheck>
+        </preConditions>
+        <insert tableName="trainers">
+            <column name="id" value="a1000000-0000-0000-0000-000000000003"/>
+            <column name="title" value="Аналитическое мышление"/>
+            <column name="description" value="Открытые задания для развития навыков системного анализа и работы с бизнес-задачами"/>
+            <column name="category" value="Soft Skills"/>
+            <column name="difficulty" value="INTERMEDIATE"/>
+            <column name="task_count" valueNumeric="4"/>
+        </insert>
+        <rollback>
+            <delete tableName="trainers">
+                <where>id='a1000000-0000-0000-0000-000000000003'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- TEST-задания: тренажёр SQL -->
+
+    <changeSet id="002-seed-task-like" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b1000000-0000-0000-0000-000000000001'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b1000000-0000-0000-0000-000000000001"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000001"/>
+            <column name="title" value="Поиск по шаблону в SQL"/>
+            <column name="description" value="Выберите правильный оператор SQL для поиска по шаблону"/>
+            <column name="task_type" value="TEST"/>
+            <column name="content" valueComputed='&apos;{"question": "Какой оператор SQL используется для поиска строк по шаблону (например, всех имён, начинающихся на «А»)?", "multiple": false, "options": [{"id": 1, "text": "LIKE", "isCorrect": true}, {"id": 2, "text": "FIND", "isCorrect": false}, {"id": 3, "text": "SEARCH", "isCorrect": false}, {"id": 4, "text": "CONTAINS", "isCorrect": false}]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b1000000-0000-0000-0000-000000000001'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-left-join" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b1000000-0000-0000-0000-000000000002'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b1000000-0000-0000-0000-000000000002"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000001"/>
+            <column name="title" value="LEFT JOIN и NULL"/>
+            <column name="description" value="Определите результат LEFT JOIN при отсутствии совпадений"/>
+            <column name="task_type" value="TEST"/>
+            <column name="content" valueComputed='&apos;{"question": "Что вернёт LEFT JOIN для строк левой таблицы, у которых нет совпадений в правой таблице?", "multiple": false, "options": [{"id": 1, "text": "NULL для всех столбцов правой таблицы", "isCorrect": true}, {"id": 2, "text": "0 для числовых столбцов и пустую строку для текстовых", "isCorrect": false}, {"id": 3, "text": "Строка не будет включена в результат", "isCorrect": false}, {"id": 4, "text": "Будет выброшена ошибка", "isCorrect": false}]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="2"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b1000000-0000-0000-0000-000000000002'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-aggregates" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b1000000-0000-0000-0000-000000000003'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b1000000-0000-0000-0000-000000000003"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000001"/>
+            <column name="title" value="Агрегатные функции SQL"/>
+            <column name="description" value="Выберите все агрегатные функции из предложенных вариантов"/>
+            <column name="task_type" value="TEST"/>
+            <column name="content" valueComputed='&apos;{"question": "Какие из перечисленных функций являются агрегатными в SQL? (Выберите все верные ответы)", "multiple": true, "options": [{"id": 1, "text": "SUM()", "isCorrect": true}, {"id": 2, "text": "AVG()", "isCorrect": true}, {"id": 3, "text": "COUNT()", "isCorrect": true}, {"id": 4, "text": "UPPER()", "isCorrect": false}, {"id": 5, "text": "LEN()", "isCorrect": false}]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b1000000-0000-0000-0000-000000000003'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- ERROR_FINDING-задания: тренажёр «Поиск ошибок» -->
+
+    <changeSet id="002-seed-task-sql-errors" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b2000000-0000-0000-0000-000000000001'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b2000000-0000-0000-0000-000000000001"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000002"/>
+            <column name="title" value="Ошибки в SQL-запросе"/>
+            <column name="description" value="Найдите ошибки в приведённом SQL-запросе"/>
+            <column name="task_type" value="ERROR_FINDING"/>
+            <column name="content" valueComputed='&apos;{"description": "Проанализируйте следующий SQL-запрос и найдите все ошибки:", "content": "SELECT department, COUNT(*) FROM employees WHERE salary > AVG(salary) GROUP BY department ORDER BY COUNT(*) DESC", "candidates": [{"id": 1, "description": "Нельзя использовать агрегатную функцию AVG() в предложении WHERE — нужно использовать подзапрос или HAVING", "isError": true}, {"id": 2, "description": "COUNT(*) нельзя использовать в ORDER BY", "isError": false}, {"id": 3, "description": "Отсутствует DISTINCT в COUNT(*)", "isError": false}, {"id": 4, "description": "Для сравнения зарплат со средней нужен подзапрос: WHERE salary > (SELECT AVG(salary) FROM employees)", "isError": true}]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b2000000-0000-0000-0000-000000000001'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-logic-errors" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b2000000-0000-0000-0000-000000000002'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b2000000-0000-0000-0000-000000000002"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000002"/>
+            <column name="title" value="Ошибки в аналитическом выводе"/>
+            <column name="description" value="Найдите логические ошибки в описании результатов анализа"/>
+            <column name="task_type" value="ERROR_FINDING"/>
+            <column name="content" valueComputed='&apos;{"description": "Аналитик написал следующий вывод по результатам исследования. Найдите ошибки в его рассуждениях:", "content": "Мы выяснили, что в городах с большим количеством пиццерий фиксируется более высокий уровень преступности. Следовательно, пиццерии провоцируют рост преступности. Также 80% респондентов нашего опроса (опрошено 50 друзей в соцсети) считают продукт полезным — это доказывает его высокое качество среди всей аудитории.", "candidates": [{"id": 1, "description": "Подмена корреляции причинно-следственной связью (correlation ≠ causation)", "isError": true}, {"id": 2, "description": "Использование процентов вместо абсолютных чисел", "isError": false}, {"id": 3, "description": "Ошибка выборки: опрос друзей в соцсети не репрезентирует всю аудиторию", "isError": true}, {"id": 4, "description": "Некорректное использование слова «выяснили» вместо «наблюдали»", "isError": false}]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="2"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b2000000-0000-0000-0000-000000000002'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-python-errors" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b2000000-0000-0000-0000-000000000003'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b2000000-0000-0000-0000-000000000003"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000002"/>
+            <column name="title" value="Ошибки в Python-коде анализа данных"/>
+            <column name="description" value="Найдите ошибки в коде на Python с библиотекой pandas"/>
+            <column name="task_type" value="ERROR_FINDING"/>
+            <column name="content" valueComputed='&apos;{"description": "Аналитик написал следующий код для анализа продаж за последний месяц. Найдите ошибки:", "content": "import pandas as pd\ndf = pd.read_csv(\"sales.csv\")\nlast_month = df[df[\"date\"] > \"2024-01-01\"]\nresult = last_month.groupby(\"category\")[\"revenue\"].mean()\nprint(result.sum())", "candidates": [{"id": 1, "description": "Столбец date не преобразован в datetime, сравнение строк может давать неверный результат", "isError": true}, {"id": 2, "description": "Метод groupby не поддерживает агрегацию mean()", "isError": false}, {"id": 3, "description": "Логическая ошибка: result.sum() суммирует средние значения по категориям, а не общую среднюю выручку", "isError": true}, {"id": 4, "description": "read_csv не может читать файлы с названием sales.csv", "isError": false}]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b2000000-0000-0000-0000-000000000003'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- OPEN-задания: тренажёр «Аналитическое мышление» -->
+
+    <changeSet id="002-seed-task-churn" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b3000000-0000-0000-0000-000000000001'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b3000000-0000-0000-0000-000000000001"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000003"/>
+            <column name="title" value="Анализ оттока клиентов"/>
+            <column name="description" value="Разработайте подход к анализу оттока клиентов"/>
+            <column name="task_type" value="OPEN"/>
+            <column name="content" valueComputed='&apos;{"description": "Опишите ваш подход к анализу оттока клиентов (churn analysis)", "context": "Компания предоставляет SaaS-сервис с ежемесячной подпиской. За последние 3 месяца отток клиентов вырос с 5% до 12%. Руководство хочет понять причины и разработать стратегию удержания.", "requirements": ["Определите ключевые метрики для анализа оттока", "Опишите источники данных, которые вы будете использовать", "Предложите методологию анализа (когортный анализ, сегментация и т.д.)", "Опишите ожидаемые результаты и рекомендации"]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="1"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b3000000-0000-0000-0000-000000000001'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-metrics-tree" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b3000000-0000-0000-0000-000000000002'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b3000000-0000-0000-0000-000000000002"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000003"/>
+            <column name="title" value="Дерево метрик для e-commerce"/>
+            <column name="description" value="Постройте дерево метрик для интернет-магазина"/>
+            <column name="task_type" value="OPEN"/>
+            <column name="content" valueComputed='&apos;{"description": "Постройте дерево метрик для интернет-магазина и объясните связи между ними", "context": "Интернет-магазин электроники хочет увеличить выручку на 20% за следующий квартал. Нужно выбрать правильные метрики для отслеживания прогресса.", "requirements": ["Определите North Star Metric (главную метрику успеха)", "Разбейте её на компонентные метрики (Revenue = трафик × конверсия × средний чек)", "Укажите, какие действия влияют на каждую метрику", "Предложите формулу расчёта для каждой метрики"]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="2"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b3000000-0000-0000-0000-000000000002'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-ab-test" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b3000000-0000-0000-0000-000000000003'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b3000000-0000-0000-0000-000000000003"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000003"/>
+            <column name="title" value="Методология A/B тестирования"/>
+            <column name="description" value="Опишите методологию проведения A/B тестирования"/>
+            <column name="task_type" value="OPEN"/>
+            <column name="content" valueComputed='&apos;{"description": "Опишите полный процесс проведения A/B теста для новой функции продукта", "context": "Продуктовая команда хочет проверить гипотезу: «Добавление кнопки быстрой покупки увеличит конверсию в покупку на 15%».", "requirements": ["Сформулируйте нулевую и альтернативную гипотезы", "Определите метрики успеха (primary и guardrail metrics)", "Рассчитайте необходимый размер выборки и длительность теста", "Опишите процедуру анализа результатов и принятия решений"]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="3"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b3000000-0000-0000-0000-000000000003'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="002-seed-task-data-strategy" author="dev">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tasks WHERE id='b3000000-0000-0000-0000-000000000004'</sqlCheck>
+        </preConditions>
+        <insert tableName="tasks">
+            <column name="id" value="b3000000-0000-0000-0000-000000000004"/>
+            <column name="trainer_id" value="a1000000-0000-0000-0000-000000000003"/>
+            <column name="title" value="Стратегия сбора данных"/>
+            <column name="description" value="Разработайте стратегию сбора данных для нового продукта"/>
+            <column name="task_type" value="OPEN"/>
+            <column name="content" valueComputed='&apos;{"description": "Разработайте стратегию сбора и хранения данных для нового мобильного приложения", "context": "Стартап запускает мобильное приложение для трекинга привычек. Нужно настроить аналитику с нуля, чтобы понимать поведение пользователей и принимать data-driven решения.", "requirements": ["Определите ключевые пользовательские события для отслеживания", "Выберите инструменты аналитики и обоснуйте выбор", "Опишите структуру хранения данных (схему событий)", "Предложите дашборд с основными метриками для команды"]}&apos;'/>
+            <column name="max_score" valueNumeric="10"/>
+            <column name="position" valueNumeric="4"/>
+        </insert>
+        <rollback>
+            <delete tableName="tasks">
+                <where>id='b3000000-0000-0000-0000-000000000004'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
